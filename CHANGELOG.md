@@ -1,5 +1,10 @@
 # ChangeLog
 
+# V1.13.0
+* Since the minor verion is an odd number, this will be marked as a pre-release in the VSCode Marketplace and you will have to enable/opt-in to pre-releases
+* We have had many downloads via Github. We are making a pre-release to make it available to a wider audience. All the changes made in V1.13.0-pre* are included in this release.
+* This release includes the latest security patches made to various packages we depend on.
+
 # V1.13.0-pre11
 * BugFix[#1261] Keep split GDB/MI result tokens in stdout buffer
 
