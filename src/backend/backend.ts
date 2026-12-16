@@ -202,6 +202,6 @@ export const MIError: MIErrorConstructor = class MIError {
     public toString() {
         return `${this.message} (from ${this.source})`;
     }
-} as any;
+};
 Object.setPrototypeOf(MIError as any, Object.create(Error.prototype));
 MIError.prototype.constructor = MIError;

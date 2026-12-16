@@ -2,7 +2,36 @@ import * as assert from 'assert';
 import { expandValue, isExpandable } from '../../src/backend/gdb_expansion';
 
 suite('GDB Value Expansion', () => {
-    const variableCreate = (variable) => 0;
+    // Stand-in for the debug adapter's handle allocator. As in DAP, a variablesReference is either 0
+    // (not expandable) or an opaque non-zero handle that only the adapter can decode. Record what each
+    // handle was created from so tests can check it.
+    let handles: (string | object)[] = [];
+    const variableCreate = (variable: string | object): number => {
+        handles.push(variable);
+        return handles.length;
+    };
+    setup(() => {
+        handles = [];
+    });
+
+    // Run expandValue, then replace every non-zero variablesReference with { expanded: <what the handle
+    // was created from> } so expectations can be written structurally. Also checks the handles are valid.
+    const expand = (value: string): unknown => {
+        const decode = (v: unknown): unknown => {
+            if (Array.isArray(v)) {
+                return v.map(decode);
+            }
+            if (v && typeof v === 'object' && 'variablesReference' in v) {
+                const item = v as { variablesReference: number };
+                const ref = item.variablesReference;
+                assert.ok(Number.isInteger(ref) && ref >= 0 && ref <= handles.length, `bad variablesReference ${String(ref)}`);
+                return ref === 0 ? { ...item } : { ...item, variablesReference: { expanded: decode(handles[ref - 1]) } };
+            }
+            return v;
+        };
+        return decode(expandValue(variableCreate, value));
+    };
+
     test('Various values', () => {
         assert.strictEqual(isExpandable('false'), 0);
         assert.equal(expandValue(variableCreate, 'false'), 'false');
@@ -21,7 +50,7 @@ suite('GDB Value Expansion', () => {
         assert.strictEqual(isExpandable('0x00abc'), 2);
         assert.equal(expandValue(variableCreate, '0x007ffff7ecb480'), '*0x007ffff7ecb480');
         assert.strictEqual(isExpandable('{a = b, c = d}'), 1);
-        assert.deepEqual(expandValue(variableCreate, '{a = b, c = d}'), [
+        assert.deepEqual(expand('{a = b, c = d}'), [
             {
                 name: 'a',
                 value: 'b',
@@ -32,7 +61,7 @@ suite('GDB Value Expansion', () => {
                 variablesReference: 0
             }]);
         assert.strictEqual(isExpandable('{[0] = 0x400730 "foo", [1] = 0x400735 "bar"}'), 1);
-        assert.deepEqual(expandValue(variableCreate, '{[0] = 0x400730 "foo", [1] = 0x400735 "bar"}'), [
+        assert.deepEqual(expand('{[0] = 0x400730 "foo", [1] = 0x400735 "bar"}'), [
             {
                 name: '[0]',
                 value: '"foo"',
@@ -43,7 +72,7 @@ suite('GDB Value Expansion', () => {
                 variablesReference: 0
             }]);
         assert.strictEqual(isExpandable('{{a = b}}'), 1);
-        assert.deepEqual(expandValue(variableCreate, '{{a = b}}'), [
+        assert.deepEqual(expand('{{a = b}}'), [
             {
                 name: '[0]',
                 value: 'Object',
@@ -58,7 +87,7 @@ suite('GDB Value Expansion', () => {
                 }
             }
         ]);
-        assert.deepEqual(expandValue(variableCreate, '{1, 2, 3, 4}'), [
+        assert.deepEqual(expand('{1, 2, 3, 4}'), [
             {
                 name: '[0]',
                 value: '1',
@@ -83,7 +112,7 @@ suite('GDB Value Expansion', () => {
     });
     test('Nested values', () => {
         assert.strictEqual(isExpandable('{a = {b = e}, c = d}'), 1);
-        assert.deepEqual(expandValue(variableCreate, '{a = {b = e}, c = d}'), [
+        assert.deepEqual(expand('{a = {b = e}, c = d}'), [
             {
                 name: 'a',
                 value: 'Object',
@@ -119,8 +148,7 @@ suite('GDB Value Expansion', () => {
         // eslint-disable-next-line @stylistic/max-len
         const node = '{quit = false, _views = {{view = 0x7ffff7ece1e8, renderer = 0x7ffff7eccc50, world = 0x7ffff7ece480}}, deltaTimer = {_flagStarted = false, _timeStart = {length = 0}, _timeMeasured = {length = 0}}, _start = {callbacks = 0x0}, _stop = {callbacks = 0x0}}';
         assert.strictEqual(isExpandable(node), 1);
-        const variables = expandValue(variableCreate, node);
-        assert.deepEqual(variables, [
+        assert.deepEqual(expand(node), [
             {
                 name: 'quit',
                 value: 'false',
@@ -228,8 +256,7 @@ suite('GDB Value Expansion', () => {
         const node = '{_enableMipMaps = false, _minFilter = <incomplete type>, _magFilter = <incomplete type>, _wrapX = <incomplete type>, '
             + '_wrapY = <incomplete type>, _inMode = 6408, _mode = 6408, _id = 1, _width = 1024, _height = 1024}';
         assert.strictEqual(isExpandable(node), 1);
-        const variables = expandValue(variableCreate, node);
-        assert.deepEqual(variables, [
+        assert.deepEqual(expand(node), [
             {
                 name: '_enableMipMaps',
                 value: 'false',
@@ -285,8 +312,7 @@ suite('GDB Value Expansion', () => {
     test('lldb strings', () => {
         const node = '{ name = {...} }';
         assert.strictEqual(isExpandable(node), 1);
-        const variables = expandValue(variableCreate, node);
-        assert.deepEqual(variables, [
+        assert.deepEqual(expand(node), [
             {
                 name: 'name',
                 value: '...',

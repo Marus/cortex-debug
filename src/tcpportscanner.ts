@@ -1,7 +1,7 @@
 import * as os from 'os';
 import * as net from 'net';
 import * as child_process from 'child_process';
-import command_exists from 'command-exists';
+import { sync as commandExistsSync } from 'command-exists';
 import { EventEmitter } from 'events';
 
 let logEnable = false;
@@ -209,7 +209,6 @@ export class TcpPortScanner {
          * what program to use is baed of platform and availability
          */
         if (TcpPortScanner.OSNetProbeCmd === '') {
-            const commandExistsSync = command_exists.sync;
             const platform = os.platform();
             const isWin = platform === 'win32';
             const isMac = platform === 'darwin';

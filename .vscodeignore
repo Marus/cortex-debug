@@ -13,3 +13,11 @@ node_modules
 binary_modules
 
 !node_modules/@vscode/webview-ui-toolkit
+
+# Development-only files
+.github/**
+eslint.config.mjs
+release.js
+options-doc.py.unused
+TODO.md
+*.vsix

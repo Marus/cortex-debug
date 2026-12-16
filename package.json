@@ -608,7 +608,7 @@
                                 "default": null,
                                 "type": "array",
                                 "items": "string",
-                                "description": "Override the commands that are normally executed as part of reset-ing the target. When undefined the deprecated overrideRestartCommands is used."
+                                "description": "Override the commands that are normally executed as part of reset-ing the target. When undefined the deprecated overrideRestartCommands is used if it exists."
                             },
                             "postStartSessionCommands": {
                                 "default": [],
@@ -3117,27 +3117,24 @@
         }
     },
     "dependencies": {
-        "@vscode/extension-telemetry": "^0.9.8",
         "@vscode/webview-ui-toolkit": "^1.4.0",
-        "binary-parser": "^2.3.0",
+        "binary-parser": "^2.3.1",
         "bindings": "^1.5.0",
-        "command-exists": "^1.2.9",
-        "commander": "^13.0.0",
-        "d3": "^7.9.0",
-        "debug": "^4.4.0",
+        "command-exists": "^1.2.10",
+        "commander": "^13.1.0",
+        "d3": "^7.9.2",
+        "debug": "^4.4.3",
         "hasbin": "^1.2.3",
-        "json-stream-stringify": "^3.1.6",
-        "nan": "^2.22.0",
+        "json-stream-stringify": "^3.1.7",
+        "nan": "^2.30.0",
         "node-interval-tree": "^2.1.2",
-        "prebuild-install": "^7.1.2",
+        "prebuild-install": "^7.1.3",
         "ringbufferjs": "^2.0.0",
         "safe-buffer": "^5.2.1",
         "serialport": "^13.0.0",
-        "stream-json": "^3.7.0",
+        "stream-json": "^3.9.0",
         "tmp": "^0.2.7",
-        "universal-analytics": "^0.5.4",
         "usb": "^2.14.0",
-        "uuid": "^14.0.1",
         "vscode-jsonrpc": "^8.2.1"
     },
     "description": "ARM Cortex-M GDB Debugger support for VSCode",
@@ -3148,13 +3145,13 @@
         "@types/vscode": "^1.69.0",
         "@vscode/debugadapter": "^1.68.0",
         "@vscode/debugprotocol": "^1.68.0",
-        "@vscode/test-electron": "^2.4.1",
-        "globals": "^15.14.0",
+        "@vscode/test-electron": "^2.5.2",
+        "globals": "^15.15.0",
         "mocha": "^12.0.3",
-        "ts-loader": "^9.5.2",
-        "typescript": "^5.7.3",
-        "typescript-eslint": "^8.20.0",
-        "webpack": "^5.105.0",
+        "ts-loader": "^9.6.2",
+        "typescript": "^5.9.3",
+        "typescript-eslint": "^8.76.0",
+        "webpack": "^5.113.0",
         "webpack-cli": "^6.0.1"
     },
     "displayName": "Cortex-Debug",
@@ -3192,6 +3189,7 @@
         "test-compile": "tsc -p ./",
         "package": "node ./release.js --package",
         "publish": "node ./release.js --publish --vsx-also",
-        "lint": "eslint ."
+        "lint": "eslint .",
+        "test": "tsc -p ./ && mocha --ui tdd --exit 'out/test/suite/**/*.test.js'"
     }
 }

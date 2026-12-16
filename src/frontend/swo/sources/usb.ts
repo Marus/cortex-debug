@@ -2,7 +2,7 @@ import { EventEmitter } from 'stream';
 import { SWORTTSource } from './common';
 import { promisify } from 'util';
 import * as vscode from 'vscode';
-import * as usb from 'usb';
+import type * as usb from 'usb';
 
 /*
  * NOTE: using legacy node-usb interface, because the modern
@@ -11,6 +11,9 @@ import * as usb from 'usb';
  */
 
 export class UsbSWOSource extends EventEmitter implements SWORTTSource {
+    // 'usb' is a native module, loaded only when a USB SWO source is used, so a missing or broken
+    // binary can't stop the extension from activating.
+    private usbLib?: typeof usb;
     private dev?: usb.Device;
     private iface?: usb.Interface;
     private ep?: usb.InEndpoint;
@@ -35,7 +38,7 @@ export class UsbSWOSource extends EventEmitter implements SWORTTSource {
     | undefined
     > {
         console.info('Looking for USB devices matching', this.device);
-        const devs = usb.getDeviceList();
+        const devs = this.usbLib.getDeviceList();
         for (const dev of devs) {
             dev.open();
             const { deviceDescriptor: dd } = dev;
@@ -59,8 +62,8 @@ export class UsbSWOSource extends EventEmitter implements SWORTTSource {
                             const interfaceName = await getStringDescriptor(alt.iInterface);
                             if (interfaceName?.match(this.port)) {
                                 for (const ep of alt.endpoints) {
-                                    if ((ep.bmAttributes & 3) === usb.usb.LIBUSB_TRANSFER_TYPE_BULK
-                       && ep.bEndpointAddress & usb.usb.LIBUSB_ENDPOINT_IN) {
+                                    if ((ep.bmAttributes & 3) === this.usbLib.usb.LIBUSB_TRANSFER_TYPE_BULK
+                       && ep.bEndpointAddress & this.usbLib.usb.LIBUSB_ENDPOINT_IN) {
                                         console.info(
                                             'Matched config',
                                             cfg.bConfigurationValue,
@@ -94,6 +97,13 @@ export class UsbSWOSource extends EventEmitter implements SWORTTSource {
     }
 
     public async start() {
+        try {
+            // eslint-disable-next-line @typescript-eslint/no-require-imports
+            this.usbLib = require('usb') as typeof usb;
+        } catch (e) {
+            vscode.window.showErrorMessage(`Unable to load the 'usb' module needed for USB SWO: ${String(e)}`);
+            return;
+        }
         const { dev, config, iface, endpoint, productName } = (await this.findDevice()) ?? {};
         if (!dev) {
             vscode.window.showErrorMessage(
