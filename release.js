@@ -7,6 +7,7 @@ let tagName = '';
 let isDryRun = false;
 let vsxAlso = false;
 let openVsxPat = '';
+let vscePat = '';
 
 function errExit(...args) {
     console.error(`${prog}: Error:`, ...args);
@@ -55,6 +56,7 @@ function vsceRun(pkgOnly) {
     if (!isDryRun && !pkgOnly) {
         ensureGitClean();
     }
+    const envVars = pkgOnly ? {} : { VSCE_PAT: vscePat };
     runProg(args, (code) => {
         if (!pkgOnly && (code === 0)) {
             let gitCmd = ['git', 'tag', tagName];
@@ -79,10 +81,10 @@ function vsceRun(pkgOnly) {
                 });
             }
         }
-    });
+    }, envVars);
 }
 
-function runProg(args, cb) {
+function runProg(args, cb, envVars = {}) {
     if (isDryRun) {
         args.unshift('echo');
     }
@@ -93,7 +95,8 @@ function runProg(args, cb) {
     }
     // console.log('Executing ' + arg0 + ' ' + args.join(' '));
     const prog = child_process.spawn(arg0, args, {
-        stdio: 'inherit'
+        stdio: 'inherit',
+        env: { ...process.env, ...envVars }
     });
     prog.on('error', (error) => {
         console.error(`Error running '${cmd}': ${error.message}`);
@@ -133,6 +136,10 @@ function run() {
                 break;
             }
             case '--publish': {
+                if (!process.env.VSCE_CD) {
+                    errExit('Environment variable VSCE_CD not found');
+                }
+                vscePat = process.env.VSCE_CD;
                 isPkg = false;
                 break;
             }
