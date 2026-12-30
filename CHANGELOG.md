@@ -1,6 +1,6 @@
 # ChangeLog
 
-# V1.13.0
+# V1.13.1
 ### Important Notice
 * **Maintenance-Only Mode:** `cortex-debug` is now in maintenance-only mode. Future updates will generally be limited to critical security fixes.
 * **Migrate to MCU-Debug:** All new features, bug fixes, and active development have moved to its successor, **[MCU-Debug](https://marketplace.visualstudio.com/items?itemName=mcu-debug.mcu-debug)**. It is a multi-architecture, remote-friendly evolution of `cortex-debug`.

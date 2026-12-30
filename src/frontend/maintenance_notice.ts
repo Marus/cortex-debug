@@ -22,7 +22,7 @@ export function scheduleMaintenanceNotice(context: vscode.ExtensionContext): voi
     }
     let timer: NodeJS.Timeout | undefined;
     const listener = vscode.debug.onDidStartDebugSession((session) => {
-        if (timer || session.type !== 'cortex-debug') {
+        if (timer || session.type !== 'cortex-debug' || isInstalled()) {
             return;
         }
         timer = setTimeout(() => {
@@ -52,17 +52,9 @@ export async function showMaintenanceNotice(context: vscode.ExtensionContext): P
     const learnMore = 'Learn More';
     const notNow = 'Not Now';
     const dontShow = 'Don\'t Show Again';
-    let breakout = false;
-    let interval = setInterval(() => {
-        if (isInstalled()) {
-            breakout = true;
-            clearInterval(interval);
-            interval = undefined;
-        }
-    }, 1000); // Check every second
 
     // They may install it after following a link, so check every time
-    while (!isInstalled() && !breakout) {
+    while (!isInstalled()) {
         // Do this before waiting for an answer, so other windows don't show it as well
         await snooze();
         const choice = await vscode.window.showInformationMessage(
@@ -77,15 +69,11 @@ export async function showMaintenanceNotice(context: vscode.ExtensionContext): P
             await vscode.env.openExternal(vscode.Uri.parse(LEARN_MORE_URL));
         } else if (choice === dontShow) {
             await state.update(DISMISSED_KEY, true);
-            break;
+            return;
         } else {
             await snooze();     // 'Not Now' or closed. Count the 24 hours from the answer
-            break;
+            return;
         }
-    }
-    if (interval !== undefined) {
-        clearInterval(interval);
-        interval = undefined;
     }
 }
 
