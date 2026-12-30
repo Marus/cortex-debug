@@ -1,6 +1,17 @@
 # ChangeLog
 
 # V1.13.0
+### Important Notice
+* **Maintenance-Only Mode:** `cortex-debug` is now in maintenance-only mode. Future updates will generally be limited to critical security fixes.
+* **Migrate to MCU-Debug:** All new features, bug fixes, and active development have moved to its successor, **[MCU-Debug](https://marketplace.visualstudio.com/items?itemName=mcu-debug.mcu-debug)**. It is a multi-architecture, remote-friendly evolution of `cortex-debug`.
+  * Install from the [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=mcu-debug.mcu-debug)
+  * View the [GitHub Repository](https://github.com/mcu-debug/mcu-debug)
+  * Read the [Documentation](https://mcu-debug.github.io/mcu-debug/docs)
+  * Read the [Migration Guide](https://mcu-debug.github.io/mcu-debug/docs/getting-started/migrating). Both extensions can be installed at the same time
+* Cortex-Debug now shows a notification about this one minute after you start a debug session, at most once every 24 hours. Use `Not Now` to be reminded a day later, or `Don't Show Again` to turn it off. It is not shown if MCU-Debug is already installed.
+
+### Fixes/Changes in this release
+
 * Since the minor verion is an odd number, this will be marked as a pre-release in the VSCode Marketplace and you will have to enable/opt-in to pre-releases
 * We have had many downloads via Github. We are making a pre-release to make it available to a wider audience. All the changes made in V1.13.0-pre* are included in this release.
 * This release includes the latest security patches made to various packages we depend on.

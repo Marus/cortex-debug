@@ -23,6 +23,7 @@ import { RTTTerminal } from './rtt_terminal';
 import { GDBServerConsole } from './server_console';
 import { CDebugSession, CDebugChainedSessionItem } from './cortex_debug_session';
 import { ServerConsoleLog } from '../backend/server';
+import { scheduleMaintenanceNotice } from './maintenance_notice';
 
 interface SVDInfo {
     expression: RegExp;
@@ -908,7 +909,9 @@ export function activate(context: vscode.ExtensionContext) {
         CortexDebugChannel.debugMessage('Starting Cortex-Debug extension.');
     } catch (_e) { /* empty */ }
 
-    return new CortexDebugExtension(context);
+    const extension = new CortexDebugExtension(context);
+    scheduleMaintenanceNotice(context);
+    return extension;
 }
 
 export function deactivate() { }

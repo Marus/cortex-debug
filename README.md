@@ -1,5 +1,12 @@
 # Cortex Debug
 
+> **📢 Important Notice: Cortex-Debug is now in maintenance-only mode**
+>
+> Future updates to this extension will be limited to critical security fixes. All new features, bug fixes, and active development have moved to its successor, **[MCU-Debug](https://marketplace.visualstudio.com/items?itemName=mcu-debug.mcu-debug)**.
+>
+> MCU-Debug is a multi-architecture, remote-friendly evolution of Cortex-Debug. Please give it a try and consider migrating your projects! You can install it directly from the [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=mcu-debug.mcu-debug), visit the repository at [github.com/mcu-debug/mcu-debug](https://github.com/mcu-debug/mcu-debug), or check the documentation at [mcu-debug.github.io/mcu-debug/docs](https://mcu-debug.github.io/mcu-debug/docs).
+
+
 ![Visual Studio Code with Cortex-Debug Installed](./images/vs-code-screenshot.png)
 
 Debugging support for ARM Cortex-M (and others) Microcontrollers with the following features:
